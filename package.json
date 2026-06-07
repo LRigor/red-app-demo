@@ -1,0 +1,24 @@
+{
+  "name": "red-app-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "esbuild src/main.tsx --bundle --outdir=dist --servedir=. --watch --platform=browser --format=esm --target=es2020 --jsx=automatic --public-path=/dist --loader:.ts=ts --loader:.tsx=tsx --loader:.css=css --loader:.png=file --loader:.jpg=file --loader:.jpeg=file --loader:.webp=file --loader:.gif=file --loader:.svg=file --sourcemap",
+    "build": "esbuild src/main.tsx --bundle --outdir=dist --platform=browser --format=esm --target=es2020 --jsx=automatic --public-path=/dist --loader:.ts=ts --loader:.tsx=tsx --loader:.css=css --loader:.png=file --loader:.jpg=file --loader:.jpeg=file --loader:.webp=file --loader:.gif=file --loader:.svg=file --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "framer-motion": "^12.40.0",
+    "lucide-react": "^1.17.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.25.5",
+    "typescript": "^5.9.2"
+  }
+}
