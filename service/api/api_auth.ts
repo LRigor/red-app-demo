@@ -17,6 +17,7 @@ import { apiGet, apiPost } from './index';
 
 export type { AuthUser, DeviceLoginResult, UpdateProfilePayload } from '@/shared/types/auth';
 import type { UpdateProfilePayload } from '@/shared/types/auth';
+export type CurrentUserResult = { user: AuthUser; entryIdrBonus?: { amount: number } };
 
 function resolveUrl(path: string): string {
   if (!path || path.startsWith('http')) return path;
@@ -162,10 +163,10 @@ export async function setPassword(password: string): Promise<AuthUser> {
  * 获取当前登录用户信息（通过已有 token 鉴权）
  * GET /user/me
  */
-export async function fetchCurrentUser(): Promise<AuthUser> {
-  const result = await apiGet<{ user: AuthUser }>(API_USER_ME);
-  const u = result.user ?? (result as unknown as AuthUser);
+export async function fetchCurrentUser(): Promise<CurrentUserResult> {
+  const result = await apiGet<CurrentUserResult>(API_USER_ME);
+  const u = result.user;
   if (u) resolveUserAvatar(u);
-  return u;
+  return result;
 }
 

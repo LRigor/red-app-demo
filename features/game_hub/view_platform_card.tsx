@@ -3,6 +3,7 @@ import React, { memo } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { pickI18nJson } from '@/shared/utility/xi18n/pick_json';
 import { useLanguage } from '@/shared/hooks/use_language';
 import { THEME_GAME_HUB } from './consts';
 import type { GamePlatform } from '@/shared/types/game';
@@ -16,10 +17,11 @@ interface Props {
 
 /** 单个游戏平台卡片：展示 icon / 名称 / 简介 + [● 在线] [⬇ APK] */
 export default memo(function ViewPlatformCard({ platform, index, onOpenOnline, onOpenApk }: Props) {
-    const { t } = useLanguage();
+    const { t, locale } = useLanguage();
     const gt = t.gameHub;
     const hasApk = !!platform.apkUrl;
     const iconUri = platform.icon ? encodeURI(platform.icon) : '';
+    const description = pickI18nJson(platform.description, locale) ?? platform.description;
 
     return (
         <Animated.View
@@ -39,8 +41,8 @@ export default memo(function ViewPlatformCard({ platform, index, onOpenOnline, o
                     </View>
                     <View style={{ flex: 1 }}>
                         <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }} numberOfLines={1}>{platform.name}</Text>
-                        {!!platform.description && (
-                            <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 11, marginTop: 2 }} numberOfLines={1}>{platform.description}</Text>
+                        {!!description && (
+                            <Text style={{ color: 'rgba(255,255,255,0.45)', fontSize: 11, marginTop: 2 }} numberOfLines={1}>{description}</Text>
                         )}
                     </View>
                 </View>

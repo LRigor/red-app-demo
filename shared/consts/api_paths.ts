@@ -37,3 +37,4 @@ export const API_BACKPACK_RED_SUMMARY = '/backpack/red-summary';
 export const API_BACKPACK_RED_LOGS = '/backpack/red-logs';
 
 export const API_WALLET_INFO = '/wallet/info';
+export const API_WALLET_WITHDRAW_ORDERS = '/wallet/withdraw-orders';

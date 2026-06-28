@@ -1,11 +1,31 @@
 import { CHANNEL_ASSETS } from '@/shared/consts/channel_assets';
 
+export type HotGameLocale = 'zh-CN' | 'zh-TW' | 'en' | 'id' | 'th' | 'ja';
+
 export interface HotGame {
   name: string;
   desc: string;
   link: string;
   image: string;
   icon: string;
+}
+
+function getGameDesc(locale: HotGameLocale, name: string): string {
+  switch (locale) {
+    case 'zh-TW':
+      return `${name} 示範遊戲平台`;
+    case 'en':
+      return `${name} demo game platform`;
+    case 'id':
+      return `${name} platform game demo`;
+    case 'th':
+      return `${name} แพลตฟอร์มเกมตัวอย่าง`;
+    case 'ja':
+      return `${name} のデモゲームプラットフォーム`;
+    case 'zh-CN':
+    default:
+      return `${name} 演示游戏平台`;
+  }
 }
 
 function gameLink(name: string, desc: string): string {
@@ -22,8 +42,8 @@ function gameLink(name: string, desc: string): string {
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 
-function makeGame(name: string, image: string): HotGame {
-  const desc = `${name} demo game platform`;
+export function makeHotGame(name: string, image: string, locale: HotGameLocale = 'en'): HotGame {
+  const desc = getGameDesc(locale, name);
   return {
     name,
     desc,
@@ -33,4 +53,4 @@ function makeGame(name: string, image: string): HotGame {
   };
 }
 
-export const HOT_GAMES: HotGame[] = CHANNEL_ASSETS.map((asset) => makeGame(asset.name, asset.uri));
+export const HOT_GAMES: HotGame[] = CHANNEL_ASSETS.map((asset) => makeHotGame(asset.name, asset.uri));

@@ -19,7 +19,7 @@ export default function TabLayout() {
             }}>
             <Tabs.Screen name={TAB_HOME} options={{ title: t.tabs.home, freezeOnBlur: false }} />
             <Tabs.Screen name={TAB_GAMES} options={{ title: t.tabs.games }} />
-            <Tabs.Screen name={TAB_ADMIN} options={{ title: 'Admin' }} />
+            <Tabs.Screen name={TAB_ADMIN} options={{ title: t.admin.title }} />
             <Tabs.Screen name={TAB_PROFILE} options={{ title: t.tabs.profile }} />
         </Tabs>
     );

@@ -28,8 +28,11 @@ export default function ProfilePageSkinDefault({ ui, setUi, onVersionTap, handle
 
     return (
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: bottomInset }}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
-                <ProfileHeader user={user} refreshing={ui.refreshing} tapToLogin={t.profile.tapToLogin} editHint={t.profile.editHint} onPress={openProfileView} onLongPress={() => setUi(d => { d.showDeviceInfo = true; })} onRefresh={handleRefresh} />
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingBottom: 16, flexGrow: 1 }}
+                showsVerticalScrollIndicator>
+                <ProfileHeader user={user} refreshing={ui.refreshing} tapToLogin={t.profile.tapToLogin} editHint={t.profile.editHint} mockBio={t.profile.mockBio} onPress={openProfileView} onLongPress={() => setUi(d => { d.showDeviceInfo = true; })} onRefresh={handleRefresh} />
 
                 <ProfileMenuSection title={t.auth.accountSecurity}>
                     <ProfileMenuRow icon="wallet-outline" label={t.wallet.title} value={''} onPress={openWallet} />
@@ -55,7 +58,7 @@ export default function ProfilePageSkinDefault({ ui, setUi, onVersionTap, handle
                 <Pressable
                     onPress={onVersionTap}
                     accessibilityRole="button"
-                    accessibilityLabel="版本号"
+                    accessibilityLabel={t.common.version}
                     className="py-6 active:opacity-70"
                 >
                     <Text className="text-[11px] leading-4 text-center text-muted">v{getAppVersion()}</Text>

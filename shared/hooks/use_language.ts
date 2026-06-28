@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import useSWR, { mutate as swrMutate } from 'swr'; // swrMutate: 全局 mutate，可按 key 匹配批量刷新所有缓存
 
 import {
@@ -51,6 +51,11 @@ export function useLanguage() {
 
   const locale = data ?? defaultLocale;
   const t = locales[locale].translations;
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback(async (v: Locale) => {
     setLang(v);

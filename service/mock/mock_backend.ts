@@ -1,6 +1,6 @@
 ﻿import * as API from '@/shared/consts/api_paths';
 import { CHANNEL_ASSETS } from '@/shared/consts/channel_assets';
-import { HOT_GAMES } from '@/shared/consts/hot_games';
+import { makeHotGame } from '@/shared/consts/hot_games';
 import { buildMockDataUri } from '@/shared/utility/xasset/mock_data_uri';
 import { getLang } from '@/service/lang_store';
 
@@ -36,6 +36,65 @@ function mockLocale(): MockLocale {
   const lang = getLang();
   if (lang === 'zh-TW' || lang === 'en' || lang === 'id' || lang === 'th' || lang === 'ja') return lang;
   return 'zh-CN';
+}
+
+function mockHotGames(): ReturnType<typeof makeHotGame>[] {
+  const locale = mockLocale();
+  return CHANNEL_ASSETS.map((asset) => makeHotGame(asset.name, asset.uri, locale));
+}
+
+function rewardChannelText(locale: MockLocale): string {
+  switch (locale) {
+    case 'zh-TW':
+      return '獎勵頻道';
+    case 'en':
+      return 'reward channel';
+    case 'id':
+      return 'saluran hadiah';
+    case 'th':
+      return 'ช่องรางวัล';
+    case 'ja':
+      return '報酬チャンネル';
+    case 'zh-CN':
+    default:
+      return '奖励频道';
+  }
+}
+
+function postedPacketText(locale: MockLocale): string {
+  switch (locale) {
+    case 'zh-TW':
+      return '發布了新的紅包。';
+    case 'en':
+      return 'posted a new red packet.';
+    case 'id':
+      return 'mengirim red packet baru.';
+    case 'th':
+      return 'โพสต์ red packet ใหม่แล้ว';
+    case 'ja':
+      return '新しい赤パケットを投稿しました。';
+    case 'zh-CN':
+    default:
+      return '发布了新的红包。';
+  }
+}
+
+function profileBioText(locale: MockLocale): string {
+  switch (locale) {
+    case 'zh-TW':
+      return '離線示例資料';
+    case 'en':
+      return 'Offline demo profile';
+    case 'id':
+      return 'Profil demo offline';
+    case 'th':
+      return 'โปรไฟล์สาธิตแบบออฟไลน์';
+    case 'ja':
+      return 'オフラインのデモプロフィール';
+    case 'zh-CN':
+    default:
+      return '离线示例资料';
+  }
 }
 
 const mockText = {
@@ -162,52 +221,49 @@ function makePacketRank(channelId: number, seed: number, firstName: string, base
   });
 }
 
-const mockUser = {
-  id: 10001,
-  username: 'mockuser',
-  nickname: 'Mock User',
-  avatar: '/profile.png',
-  bio: 'Offline mock profile',
-  email: 'mock@example.com',
-  source: 'mock.red-app',
-  regType: 'device',
-  channel: 'mock-channel',
-  adSource: 'none',
-  hasPhone: true,
-  hasPassword: true,
-  queryParams: '',
-};
+function mockUser() {
+  const locale = mockLocale();
+  return {
+    id: 10001,
+    username: 'mockuser',
+    nickname: 'Mock User',
+    avatar: '/profile.png',
+    bio: profileBioText(locale),
+    email: 'mock@example.com',
+    source: 'mock.red-app',
+    regType: 'device',
+    channel: 'mock-channel',
+    adSource: 'none',
+    hasPhone: true,
+    hasPassword: true,
+    queryParams: '',
+  };
+}
 
-const mockPlatforms = HOT_GAMES.map((game, index) => ({
-  id: index + 1,
-  ns: 2015 + index,
-  name: game.name,
-  icon: game.icon,
-  banner: game.image,
-  description: game.desc,
-  url: game.link,
-  h5Url: game.link,
-  apkUrl: '',
-  phonePrefix: '+62',
-  screenLayout: 'portrait' as const,
-}));
+function normalizeMockPacketAmount(amount: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 300;
+  return Math.max(1, Math.round(amount));
+}
 
-const mockBindings = {
-  list: [
-    {
-      ns: 2015,
-      platformName: HOT_GAMES[0]?.name ?? 'Mock Game',
-      platformIcon: HOT_GAMES[0]?.icon ?? image('MC', '#f43f5e'),
-      phone: '081234567890',
-      gameId: 'G-10001',
-      nickname: 'Mock User',
-      vipLevel: 3,
-      bound: true,
-      bindRewardHint: 'Mock bind reward',
-    },
-  ],
-  bindRewardHint: 'Mock bind reward',
-};
+function mockBindings() {
+  const game = mockHotGames()[0];
+  return {
+    list: [
+      {
+        ns: 2015,
+        platformName: game?.name ?? 'Mock Game',
+        platformIcon: game?.icon ?? image('MC', '#f43f5e'),
+        phone: '081234567890',
+        gameId: 'G-10001',
+        nickname: 'Mock User',
+        vipLevel: 3,
+        bound: true,
+        bindRewardHint: 'Mock bind reward',
+      },
+    ],
+    bindRewardHint: 'Mock bind reward',
+  };
+}
 
 const mockActivities = [
   {
@@ -259,31 +315,230 @@ let mockWalletInfo = {
       minAmount: 50000,
       maxAmount: 0,
       accountPlaceholder: '0812xxxxxxx',
-      accountHint: 'Mock channel',
+      accountHint: 'E-wallet payout channel',
       icon: image('DN', '#0ea5e9'),
+    },
+    {
+      key: 'ovo',
+      label: 'OVO',
+      minAmount: 50000,
+      maxAmount: 1000000,
+      accountPlaceholder: '08xxxxxxxxxx',
+      accountHint: 'E-wallet payout channel',
+      icon: image('OV', '#f43f5e'),
+    },
+  ],
+  idrBankChannels: [
+    {
+      key: 'bca',
+      label: 'BCA',
+      minAmount: 50000,
+      maxAmount: 5000000,
+      accountPlaceholder: '1234567890',
+      accountHint: 'Bank payout channel',
+      icon: image('BC', '#2563eb'),
+    },
+    {
+      key: 'mandiri',
+      label: 'Mandiri',
+      minAmount: 50000,
+      maxAmount: 5000000,
+      accountPlaceholder: '1234567890',
+      accountHint: 'Bank payout channel',
+      icon: image('MD', '#f59e0b'),
     },
   ],
 };
 
-const mockChatCards = CHANNEL_ASSETS.map((asset, index) => ({
-  id: index + 1,
-  name: asset.name,
-  icon: asset.uri,
-  type: index % 2 === 0 ? 1 : 2,
-  peerType: index % 2 === 0 ? 1 : 2,
-  description: `${asset.name} reward channel`,
-  unreadCount: [4, 1, 8, 0, 2, 5, 0, 3, 11][index % 9] ?? 0,
-  pinned: index === 0,
-  muted: index === 4,
-  channelType: index % 2 === 0 ? 1 : 2,
-  sort: index + 1,
-  from: rankNames[index % rankNames.length] ?? 'Admin',
-  lastText: `${asset.name} posted a new red packet.`,
-  views: 12 + index * 5,
-  reactions: index % 3 === 0 ? [{ emoji: '👍', count: 2 + index }] : [],
-}));
+function localizeWalletInfo<T extends AnyRecord>(wallet: T): T {
+  const locale = mockLocale();
+  const bankHint = locale === 'en'
+    ? 'Bank transfer channel'
+    : locale === 'id'
+      ? 'Saluran transfer bank'
+      : locale === 'ja'
+        ? '銀行振込チャネル'
+        : locale === 'th'
+          ? 'ช่องทางโอนผ่านธนาคาร'
+          : locale === 'zh-TW'
+            ? '銀行轉帳通道'
+            : '银行卡转账通道';
+  const ewalletHint = locale === 'en'
+    ? 'E-wallet channel'
+    : locale === 'id'
+      ? 'Saluran e-wallet'
+      : locale === 'ja'
+        ? '電子ウォレットチャネル'
+        : locale === 'th'
+          ? 'ช่องทาง e-wallet'
+          : locale === 'zh-TW'
+            ? '電子錢包通道'
+            : '电子钱包通道';
+  const localizeChannelHint = (channel: AnyRecord) => ({
+    ...channel,
+    accountHint: channel.key === 'bca' || channel.key === 'mandiri' ? bankHint : ewalletHint,
+  });
 
-const mockChannelList = mockChatCards.map((chat, index) => {
+  return {
+    ...wallet,
+    idrChannels: Array.isArray(wallet.idrChannels) ? wallet.idrChannels.map((channel) => localizeChannelHint(channel as AnyRecord)) : wallet.idrChannels,
+    idrBankChannels: Array.isArray(wallet.idrBankChannels) ? wallet.idrBankChannels.map((channel) => localizeChannelHint(channel as AnyRecord)) : wallet.idrBankChannels,
+  } as T;
+}
+
+function withdrawHistoryText(locale: MockLocale) {
+  switch (locale) {
+    case 'zh-TW':
+      return {
+        platform: '提現到平台',
+        ewallet: '電子錢包提現',
+        bank: '銀行轉帳提現',
+      };
+    case 'en':
+      return {
+        platform: 'Withdraw to platform',
+        ewallet: 'E-wallet withdraw',
+        bank: 'Bank transfer withdraw',
+      };
+    case 'id':
+      return {
+        platform: 'Tarik ke platform',
+        ewallet: 'Tarik e-wallet',
+        bank: 'Tarik transfer bank',
+      };
+    case 'th':
+      return {
+        platform: 'ถอนเข้าพลตฟอร์ม',
+        ewallet: 'ถอนเข้ากระเป๋า e-wallet',
+        bank: 'ถอนผ่านธนาคาร',
+      };
+    case 'ja':
+      return {
+        platform: 'プラットフォームへ出金',
+        ewallet: '電子ウォレットへ出金',
+        bank: '銀行振込で出金',
+      };
+    case 'zh-CN':
+    default:
+      return {
+        platform: '提现到平台',
+        ewallet: '电子钱包提现',
+        bank: '银行卡转账提现',
+      };
+  }
+}
+
+function localizeWithdrawOrder<T extends AnyRecord>(order: T): T {
+  const locale = mockLocale();
+  const text = withdrawHistoryText(locale);
+  const channel = String(order.withdrawChannel ?? '');
+  const localizedRemark =
+    channel === 'dana'
+      ? text.ewallet
+      : channel === 'bca' || channel === 'mandiri'
+        ? text.bank
+        : order.platformName
+          ? text.platform
+          : String(order.remark ?? '');
+
+  return {
+    ...order,
+    remark: localizedRemark,
+    platformName: order.platformName ? String(mockHotGames()[0]?.name ?? order.platformName) : order.platformName,
+  } as T;
+}
+
+const mockWithdrawOrders = [
+  {
+    id: 'WO-1001',
+    ns: 2015,
+    uid: 10001,
+    username: 'mockuser',
+    amount: 250000,
+    type: 1,
+    platformUserId: 'G-10001',
+    templateId: 1,
+    status: 2,
+    reviewAdminId: 0,
+    reviewRemark: '',
+    reviewAt: makeDate(1),
+    topupOrderId: null,
+    walletChangeLogId: null,
+    remark: 'Withdraw to platform',
+    danaWalletAccount: '',
+    platformName: 'Mock Game',
+    createdAt: makeDate(1),
+    updatedAt: makeDate(1),
+  },
+  {
+    id: 'WO-1002',
+    ns: 2015,
+    uid: 10001,
+    username: 'mockuser',
+    amount: 180000,
+    type: 2,
+    platformUserId: '',
+    templateId: 1,
+    status: 1,
+    reviewAdminId: 12,
+    reviewRemark: 'Approved by finance',
+    reviewAt: makeDate(2),
+    topupOrderId: null,
+    walletChangeLogId: null,
+    remark: 'E-wallet withdraw',
+    danaWalletAccount: '081234567890',
+    withdrawChannel: 'dana',
+    createdAt: makeDate(2),
+    updatedAt: makeDate(2),
+  },
+  {
+    id: 'WO-1003',
+    ns: 2015,
+    uid: 10001,
+    username: 'mockuser',
+    amount: 120000,
+    type: 3,
+    platformUserId: '',
+    templateId: 1,
+    status: 0,
+    reviewAdminId: 0,
+    reviewRemark: '',
+    reviewAt: null,
+    topupOrderId: null,
+    walletChangeLogId: null,
+    remark: 'Bank transfer withdraw',
+    danaWalletAccount: '',
+    withdrawChannel: 'bca',
+    withdrawAccount: '1234567890',
+    createdAt: makeDate(4),
+    updatedAt: makeDate(4),
+  },
+];
+
+function mockChatCards() {
+  const locale = mockLocale();
+  const rewardText = rewardChannelText(locale);
+  const postedText = postedPacketText(locale);
+  return CHANNEL_ASSETS.map((asset, index) => ({
+    id: index + 1,
+    name: asset.name,
+    icon: asset.uri,
+    type: index % 2 === 0 ? 1 : 2,
+    peerType: index % 2 === 0 ? 1 : 2,
+    description: `${asset.name} ${rewardText}`,
+    unreadCount: [4, 1, 8, 0, 2, 5, 0, 3, 11][index % 9] ?? 0,
+    pinned: index === 0,
+    muted: index === 4,
+    channelType: index % 2 === 0 ? 1 : 2,
+    sort: index + 1,
+    from: rankNames[index % rankNames.length] ?? 'Admin',
+    lastText: `${asset.name} ${postedText}`,
+    views: 12 + index * 5,
+    reactions: index % 3 === 0 ? [{ emoji: '👍', count: 2 + index }] : [],
+  }));
+}
+
+const mockChannelList = mockChatCards().map((chat, index) => {
   return {
     id: chat.id,
     name: chat.name,
@@ -310,26 +565,26 @@ const mockChannelList = mockChatCards.map((chat, index) => {
 });
 
 const mockDialogList = mockChannelList.map((channel, index) => ({
-  peerType: mockChatCards[index]!.peerType,
+  peerType: mockChatCards()[index]!.peerType,
   peerId: channel.id,
   name: channel.name,
   icon: channel.icon,
   cfChannel: channel.cfChannel,
-  pinned: mockChatCards[index]!.pinned,
-  muted: mockChatCards[index]!.muted,
-  unreadCount: mockChatCards[index]!.unreadCount,
+  pinned: mockChatCards()[index]!.pinned,
+  muted: mockChatCards()[index]!.muted,
+  unreadCount: mockChatCards()[index]!.unreadCount,
   lastMsg: channel.lastMsg,
-  channelType: mockChatCards[index]!.channelType,
+  channelType: mockChatCards()[index]!.channelType,
   ns: channel.ns,
   description: channel.description,
   sort: channel.sort,
 }));
 
-export function appendMockAdminMessage(channelId: number, text: string, from = 'Admin Cute') {
-  return appendMockAdminPacket(channelId, text, from);
+export function appendMockAdminMessage(channelId: number, text: string, from = 'Admin Cute', amount = 300) {
+  return appendMockAdminPacket(channelId, text, from, amount);
 }
 
-export function appendMockAdminPacket(channelId: number, title: string, from = 'Admin Cute') {
+export function appendMockAdminPacket(channelId: number, title: string, from = 'Admin Cute', amount = 300) {
   const channel = mockChannelList.find((item) => item.id === channelId);
   if (!channel || !title.trim()) return null;
 
@@ -337,6 +592,7 @@ export function appendMockAdminPacket(channelId: number, title: string, from = '
     .filter((item) => item.cid === channelId)
     .reduce((max, item) => Math.max(max, item.pts), 1000) + 1;
   const cleanTitle = title.trim();
+  const packetAmount = normalizeMockPacketAmount(amount);
   const message: any = {
     id: nextPts,
     type: 10,
@@ -347,11 +603,12 @@ export function appendMockAdminPacket(channelId: number, title: string, from = '
       red_id: 8000 + channelId * 10 + nextPts,
       title: cleanTitle,
       description: `${cleanTitle} • cute demo packet`,
-      remark: 'Tap to grab the packet',
+      remark: `Tap to grab ${packetAmount.toLocaleString()} IDR`,
       total_count: 16,
       claimed_count: 10,
       status: 0,
       skin: 'mythic_cosmos',
+      mock_amount: packetAmount,
       rank: makePacketRank(channelId, nextPts % 17, from, 288, 0),
       config: {
         images: packetImageSet('mythic', channelId),
@@ -374,7 +631,7 @@ export function appendMockAdminPacket(channelId: number, title: string, from = '
     (dialog as any).icon = channel.icon;
   }
 
-  const card = mockChatCards.find((item) => item.id === channelId);
+  const card = mockChatCards().find((item) => item.id === channelId);
   if (card) {
     (card as any).from = from;
     (card as any).lastText = cleanTitle;
@@ -412,13 +669,30 @@ function packetImageSet(kind: 'default' | 'ancient' | 'mythic', seed = 0): strin
   return [mockPacketImages.defaultGarden, mockPacketImages.classicTiger, mockPacketImages.classicLantern];
 }
 
-const mockChannelPackets = mockChatCards.flatMap((chat, index) => {
+function packetCountSeed(channelId: number, seed: number, kind: 'primary' | 'lucky') {
+  const base = kind === 'primary' ? 14 : 18;
+  const total_count = base + ((channelId * 7 + seed * 11) % 8);
+  const claimed_count = Math.min(total_count - 1, 4 + ((channelId * 5 + seed * 3 + (kind === 'lucky' ? 2 : 0)) % 7));
+  return { total_count, claimed_count };
+}
+
+function packetAmountSeed(channelId: number, seed: number, kind: 'primary' | 'lucky') {
+  const base = kind === 'primary' ? 180 : 320;
+  const step = kind === 'primary' ? 15 : 20;
+  return base + ((channelId * 9 + seed * 13 + (kind === 'lucky' ? 7 : 0)) % 8) * step;
+}
+
+const mockChannelPackets = mockChatCards().flatMap((chat, index) => {
   const channelId = chat.id;
   const basePts = 1000 + index * 20;
   const primarySkin = index % 2 === 0 ? 'default' : 'ancient';
   const primaryPacketImages = packetImageSet(primarySkin, index);
   const luckyPacketImages = packetImageSet('mythic', index);
   const title = `${chat.name} packet ${index + 1}`;
+  const primaryCounts = packetCountSeed(channelId, index, 'primary');
+  const luckyCounts = packetCountSeed(channelId, index, 'lucky');
+  const primaryAmount = packetAmountSeed(channelId, index, 'primary');
+  const luckyAmount = packetAmountSeed(channelId, index, 'lucky');
   const packetBase = {
     cid: channelId,
     from: chat.from,
@@ -446,15 +720,17 @@ const mockChannelPackets = mockChatCards.flatMap((chat, index) => {
       type: 10,
       ...packetBase,
       pts: basePts + 1,
+      ...primaryCounts,
       data: {
         red_id: 5000 + channelId * 10 + 1,
         title,
         description: `${chat.name} exclusive red packet`,
         remark: 'Claimed by active viewers in the room',
-        total_count: 18,
-        claimed_count: 10 + (index % 4),
+        total_count: primaryCounts.total_count,
+        claimed_count: primaryCounts.claimed_count,
         status: 0,
         skin: primarySkin === 'default' ? 'default' : 'ancient_flame',
+        mock_amount: primaryAmount,
         rank: makePacketRank(channelId, index, chat.from, 188 + index * 10, 0),
         config: {
           images: primaryPacketImages,
@@ -480,15 +756,17 @@ const mockChannelPackets = mockChatCards.flatMap((chat, index) => {
       type: 10,
       ...packetBase,
       pts: basePts + 3,
+      ...luckyCounts,
       data: {
         red_id: 6000 + channelId * 10 + 2,
         title: `${chat.name} lucky packet`,
         description: 'Second packet with a smaller claim pool.',
         remark: 'Room history is visible below',
-        total_count: 20,
-        claimed_count: 12,
+        total_count: luckyCounts.total_count,
+        claimed_count: luckyCounts.claimed_count,
         status: 0,
         skin: 'mythic_cosmos',
+        mock_amount: luckyAmount,
         rank: makePacketRank(channelId, index + 20, `${chat.from} Max`, 322 + index * 12, 8),
         config: {
           images: luckyPacketImages,
@@ -503,17 +781,18 @@ const mockChannelPackets = mockChatCards.flatMap((chat, index) => {
 
 function chatText(index: number) {
   const labels = mockText[mockLocale()];
-  const safeIndex = Math.max(0, Math.min(index, mockChatCards.length - 1));
+  const cards = mockChatCards();
+  const safeIndex = Math.max(0, Math.min(index, cards.length - 1));
   return {
-    name: String(mockChatCards[safeIndex]?.name ?? ''),
-    description: String(mockChatCards[safeIndex]?.description ?? ''),
-    lastText: String(mockChatCards[safeIndex]?.lastText ?? ''),
+    name: String(cards[safeIndex]?.name ?? ''),
+    description: String(cards[safeIndex]?.description ?? ''),
+    lastText: String(cards[safeIndex]?.lastText ?? ''),
     labels,
   };
 }
 
 function chatIndexById(channelId: number): number {
-  const index = mockChatCards.findIndex((item) => item.id === channelId);
+  const index = mockChatCards().findIndex((item) => item.id === channelId);
   return index >= 0 ? index : 0;
 }
 
@@ -620,30 +899,44 @@ const mockWsToken = {
 export async function mockApiGet(path: string, params?: AnyRecord): Promise<unknown> {
   switch (path) {
     case API.API_USER_ME:
-      return ok({ user: mockUser });
+      return ok({ user: mockUser(), entryIdrBonus: { amount: 1000 } });
     case API.API_AUTH_DEVICE_LOGIN:
     case API.API_AUTH_EMAIL_REGISTER:
     case API.API_AUTH_EMAIL_LOGIN:
     case API.API_AUTH_PLATFORM_LOGIN:
-      return ok({ token: 'mock-token', user: mockUser, entryIdrBonus: { amount: 1000 } });
+      return ok({ token: 'mock-token', user: mockUser(), entryIdrBonus: { amount: 1000 } });
     case API.API_AUTH_BIND_EMAIL:
     case API.API_AUTH_UNBIND_EMAIL:
     case API.API_USER_SET_USERNAME:
     case API.API_USER_UPDATE_EMAIL:
     case API.API_USER_SET_PASSWORD:
-      return ok(mockUser);
-    case API.API_GAME_PLATFORMS:
-      return ok({ list: mockPlatforms });
+      return ok(mockUser());
+  case API.API_GAME_PLATFORMS:
+      return ok({
+        list: mockHotGames().map((game, index) => ({
+          id: index + 1,
+          ns: 2015 + index,
+          name: game.name,
+          icon: game.icon,
+          banner: game.image,
+          description: game.desc,
+          url: game.link,
+          h5Url: game.link,
+          apkUrl: '',
+          phonePrefix: '+62',
+          screenLayout: 'portrait' as const,
+        })),
+      });
     case API.API_GAME_BINDINGS:
-      return ok(mockBindings);
+      return ok(mockBindings());
     case API.API_GAME_BIND_PHONE:
       return ok({
         ns: Number(params?.ns ?? 2015),
-        platformName: HOT_GAMES[0]?.name ?? 'Mock Game',
-        platformIcon: HOT_GAMES[0]?.icon ?? image('MC', '#f43f5e'),
+        platformName: mockHotGames()[0]?.name ?? 'Mock Game',
+        platformIcon: mockHotGames()[0]?.icon ?? image('MC', '#f43f5e'),
         phone: String(params?.phone ?? '081234567890'),
         gameId: 'G-10001',
-        nickname: mockUser.nickname,
+        nickname: mockUser().nickname,
         vipLevel: 3,
         bound: true,
         bindRewardHint: 'Mock bind reward',
@@ -652,10 +945,22 @@ export async function mockApiGet(path: string, params?: AnyRecord): Promise<unkn
       return ok({ ok: true });
     case API.API_GAME_PLATFORM_DETAIL:
       return ok({
-        platform: mockPlatforms[0],
-        binding: mockBindings.list[0],
+        platform: mockHotGames().map((game, index) => ({
+          id: index + 1,
+          ns: 2015 + index,
+          name: game.name,
+          icon: game.icon,
+          banner: game.image,
+          description: game.desc,
+          url: game.link,
+          h5Url: game.link,
+          apkUrl: '',
+          phonePrefix: '+62',
+          screenLayout: 'portrait' as const,
+        }))[0],
+        binding: mockBindings().list[0],
         activities: mockActivities,
-        games: HOT_GAMES,
+        games: mockHotGames(),
         channels: mockChannelList.map((item) => {
           const ch = localizeChannel(item as AnyRecord);
           return { id: ch.id, ns: ch.ns, name: ch.name, icon: ch.icon, type: ch.type };
@@ -666,7 +971,7 @@ export async function mockApiGet(path: string, params?: AnyRecord): Promise<unkn
       return ok({
         gameUid: 9001001,
         username: 'mockuser',
-        nickname: mockUser.nickname,
+        nickname: mockUser().nickname,
         phone: '081234567890',
         balance: 320000,
         vipLevel: 3,
@@ -682,21 +987,37 @@ export async function mockApiGet(path: string, params?: AnyRecord): Promise<unkn
     case API.API_GAME_ACTIVITY_ORDERS:
       return ok(paginate([{ id: 1, title: 'Mock activity order', icon: image('AO', '#22c55e'), desc: 'Offline', amount: 1000, status: 1, createdAt: makeDate(0) }], params));
     case API.API_WALLET_INFO:
-      return ok(mockWalletInfo);
+      return ok(localizeWalletInfo(mockWalletInfo));
+    case API.API_WALLET_WITHDRAW_ORDERS:
+      return ok(paginate(mockWithdrawOrders.map((order) => localizeWithdrawOrder(order as AnyRecord)), params));
     case API.API_BACKPACK_ITEMS:
       return ok({ list: mockBackpackItems });
     case API.API_BACKPACK_RED_SUMMARY:
       return ok(mockRedPacketSummary);
     case API.API_BACKPACK_RED_LOGS:
       return ok(paginate(mockRedPacketLogs.map((item) => ({ ...item, channelName: `${chatText(0).name} ${chatText(0).labels.packet}` })), params));
-    case API.API_RED_GRAB:
+    case API.API_RED_GRAB: {
+      const rid = Number(params?.rid ?? 9001);
+      const grabbedPacket = mockChannelPackets.find((item) => item.type === 10 && Number((item as any).data?.red_id) === rid) as AnyRecord | undefined;
+      const grabbedPacketData = grabbedPacket?.data as Record<string, any> | undefined;
+      const packetAmount = normalizeMockPacketAmount(Number(grabbedPacketData?.mock_amount ?? 0));
+      const totalCount = Math.max(1, Number(grabbedPacketData?.total_count ?? 1) || 1);
+      const claimedCount = Math.max(0, Number(grabbedPacketData?.claimed_count ?? 0) || 0);
+      const remain = Math.max(0, totalCount - claimedCount - 1);
+      if (grabbedPacketData) {
+        grabbedPacketData.claimed_count = Math.min(totalCount, claimedCount + 1);
+        if (grabbedPacketData.claimed_count >= totalCount) {
+          grabbedPacketData.status = 1;
+        }
+      }
       mockWalletInfo = {
         ...mockWalletInfo,
-        idr: mockWalletInfo.idr + 300,
-        balance: mockWalletInfo.balance + 3,
-        totalWithdraw: mockWalletInfo.totalWithdraw + 300,
+        idr: mockWalletInfo.idr + packetAmount,
+        balance: mockWalletInfo.balance + Math.max(1, Math.round(packetAmount / 100)),
+        totalWithdraw: mockWalletInfo.totalWithdraw + packetAmount,
       };
-      return ok({ rid: Number(params?.rid ?? 9001), amounts: [100, 200], total: 300, remain: 2, rank: mockRank });
+      return ok({ rid, amounts: [packetAmount], total: 1, remain, rank: mockRank });
+    }
     case API.API_CHANNEL_LIST:
     case API.API_CHANNEL_SUBSCRIPTIONS:
       return ok({ list: mockChannelList.map((item) => localizeChannel(item as AnyRecord)) });

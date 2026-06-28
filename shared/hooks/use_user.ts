@@ -66,6 +66,9 @@ let _bootstrapping = false; // é˜²æ­¢å¹¶å‘ï¼šå¼‚æ­¥è¿�
 let _bootstrapAttempts = 0;
 const MAX_BOOTSTRAP_ATTEMPTS = 3;
 const INITIAL_SESSION = loadSession();
+const INITIAL_SESSION_HAS_AUTH = !!INITIAL_SESSION.user && !!INITIAL_SESSION.token && !INITIAL_SESSION.loggedOut;
+let _startupRefreshDone = false;
+let _startupRefreshInFlight = false;
 
 // â”€â”€â”€ Hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -122,6 +125,26 @@ export function useUser() {
     })();
   }, [isLoading, user, isLoggedOut, mutate]);
 
+  // ä¸Šæ¬¡å·²ç™»å½•çš„å¸¸è§„åˆ·æ–°åœºæ™¯ï¼šæä¾› app é‡æ–°åŠ è½½ / F5 åŽçš„å¥–åŠ±å¼¹çª—è§¦å‘
+  useEffect(() => {
+    if (_startupRefreshDone || _startupRefreshInFlight) return;
+    if (!INITIAL_SESSION_HAS_AUTH) {
+      _startupRefreshDone = true;
+      return;
+    }
+    if (isLoading || !user || !token || isLoggedOut) return;
+
+    _startupRefreshInFlight = true;
+    refreshUser()
+      .catch((err) => {
+        console.warn('[useUser] startup refresh failed:', err);
+      })
+      .finally(() => {
+        _startupRefreshInFlight = false;
+        _startupRefreshDone = true;
+      });
+  }, [isLoading, user, token, isLoggedOut, refreshUser]);
+
   // â”€â”€ æ ¸å¿ƒå†™æ“ä½œ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   /** ä¿å­˜ç™»å½•ç»“æžœ â†’ æŒä¹…å­˜å‚¨ + SWR ç¼“å­˜ + åŸ‹ç‚¹ + FB å½’å› ä¸ŠæŠ¥ */
@@ -137,9 +160,6 @@ export function useUser() {
       { user: result.user, token: result.token, loggedOut: false },
       { revalidate: false },
     );
-    if (result.entryIdrBonus?.amount) {
-      setPendingEntryIdrPopup(result.entryIdrBonus.amount);
-    }
     logEvent(AnalyticsEvents.LOGIN, { uid: result.user.id });
     setUserProperties(result.user.id, APP_CONFIG.namespace);
   }, [mutate]);
@@ -228,11 +248,14 @@ export function useUser() {
   }, [patchUser]);
 
   /** åˆ·æ–°å½“å‰ç”¨æˆ·ä¿¡æ¯ï¼šç”¨å·²æœ‰ token è°ƒ /user/me æ‹¿æœ€æ–°æ•°æ®ï¼Œä¸ä¼šåˆ‡æ¢è´¦å· */
-  const refreshUser = useCallback(async () => {
+  async function refreshUser() {
     if (!token) return;
     const latest = await fetchCurrentUser();
-    await patchUser(latest);
-  }, [token, patchUser]);
+    if (latest.entryIdrBonus?.amount) {
+      setPendingEntryIdrPopup(latest.entryIdrBonus.amount);
+    }
+    await patchUser(latest.user);
+  }
 
   return {
     // çŠ¶æ€

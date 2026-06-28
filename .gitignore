@@ -1,5 +1,4 @@
 node_modules/
-<<<<<<< HEAD
 
 # Expo
 .expo/
@@ -68,8 +67,3 @@ shims/
 # Download 落地页原始未压缩素材（仅本地保留，不入仓库）
 public/download/**/_raw/.playwright-mcp/
 umami-search-pix.png
-=======
-dist/
-.env
-.DS_Store
->>>>>>> 61ebf07a4956f98562f78908f77397d82aa527a4

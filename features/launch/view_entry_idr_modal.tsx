@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FORTUNE, FORTUNE_GRAD } from '@/features/activity/fortune_theme';
-import { formatWalletAmountWithUnit } from '@/features/wallet/consts';
+import { formatIdrAmountWithUnit } from '@/features/wallet/consts';
 import { useLanguage } from '@/shared/hooks/use_language';
 import { shadow, textShadow } from '@/shared/utility/xstyle/shadow';
 
@@ -18,7 +18,7 @@ interface Props {
 export default function ViewEntryIdrModal({ amount, onCta, onDismiss }: Props) {
   const { t } = useLanguage();
   const p = t.entryIdrPopup;
-  const amountText = formatWalletAmountWithUnit(amount);
+  const amountText = formatIdrAmountWithUnit(amount);
 
     return (
         <View style={styles.host} pointerEvents="box-none">

@@ -12,13 +12,16 @@ interface Props {
     refreshing: boolean;
     tapToLogin: string;
     editHint: string;
+    mockBio: string;
     onPress: () => void;
     onLongPress: () => void;
     onRefresh: () => void;
 }
 
-export default function ProfileHeader({ user, refreshing, tapToLogin, editHint, onPress, onLongPress, onRefresh }: Props) {
+export default function ProfileHeader({ user, refreshing, tapToLogin, editHint, mockBio, onPress, onLongPress, onRefresh }: Props) {
     const { colors } = useTheme();
+    const bio = user?.bio?.trim();
+    const bioText = bio === 'Offline mock profile' ? mockBio : bio || editHint;
 
     return (
         <View className="px-4 pt-5 pb-2">
@@ -52,7 +55,7 @@ export default function ProfileHeader({ user, refreshing, tapToLogin, editHint, 
 
                     <View className="mt-4 flex-row items-center gap-2 rounded-full bg-white/70 px-3 py-1.5">
                         <MaterialCommunityIcons name="heart" size={13} color={colors.primary} />
-                        <Text className="text-[12px] font-semibold" style={{ color: colors.text }}>{user?.bio?.trim() || editHint}</Text>
+                        <Text className="text-[12px] font-semibold" style={{ color: colors.text }}>{bioText}</Text>
                     </View>
                 </View>
             </LinearGradient>

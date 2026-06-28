@@ -41,6 +41,7 @@ export default function AdminPage() {
 
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [message, setMessage] = useState('');
+    const [amount, setAmount] = useState('');
     const [sending, setSending] = useState(false);
 
     const selectedDialog = useMemo(
@@ -55,12 +56,19 @@ export default function AdminPage() {
         at.quickNote3,
     ], [at.quickNote1, at.quickNote2, at.quickNote3]);
 
+    const amountText = amount.trim();
+    const amountValue = Number(amountText);
+    const isAmountValid = Number.isInteger(amountValue) && amountValue > 0;
+
     const handleSend = useCallback(async () => {
-        if (!selectedDialog || !message.trim() || sending) return;
+        if (!selectedDialog || !message.trim() || !isAmountValid || sending) {
+            if (message.trim() && !isAmountValid) toast.warning(at.amountInvalid);
+            return;
+        }
         setSending(true);
         try {
             const text = message.trim();
-            const result = appendMockAdminPacket(selectedDialog.peerId, text, 'Cute Admin');
+            const result = appendMockAdminPacket(selectedDialog.peerId, text, 'Cute Admin', amountValue);
             if (!result?.message) return;
 
             const adminMessage: ChannelMsgItem = {
@@ -81,14 +89,15 @@ export default function AdminPage() {
 
             await mutate(result.list as DialogItem[], { revalidate: false });
             setMessage('');
+            setAmount('');
             hapticLight();
             toast.success(at.sentToast);
         } finally {
             setSending(false);
         }
-    }, [at.sentToast, message, mutate, selectedDialog, sending, toast]);
+    }, [amountValue, at.amountInvalid, at.sentToast, isAmountValid, message, mutate, selectedDialog, sending, toast]);
 
-    const canSend = !!selectedDialog && message.trim().length > 0 && !sending;
+    const canSend = !!selectedDialog && message.trim().length > 0 && isAmountValid && !sending;
 
     return (
         <View className="flex-1" style={{ backgroundColor: BACKDROP[0] }}>
@@ -96,7 +105,7 @@ export default function AdminPage() {
             <Animated.View entering={FadeIn.duration(500)} style={{ position: 'absolute', top: 70, right: -20, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(244,114,182,0.18)' }} />
             <Animated.View entering={FadeIn.delay(200).duration(500)} style={{ position: 'absolute', top: 180, left: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(168,85,247,0.14)' }} />
 
-            <ScrollView contentContainerStyle={{ paddingTop: 64, paddingHorizontal: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ paddingTop: 64, paddingHorizontal: 16, paddingBottom: 40 }} showsVerticalScrollIndicator>
                 <Animated.View entering={FadeInDown.duration(450)} className="mb-4">
                     <Text className="text-3xl font-black text-foreground">{at.title}</Text>
                     <Text className="text-sm text-muted mt-1">{at.subtitle}</Text>
@@ -165,6 +174,26 @@ export default function AdminPage() {
                             <Text className="text-sm text-foreground" numberOfLines={2}>
                                 {message.trim() || at.previewPlaceholder}
                             </Text>
+                            <View className="mt-3 flex-row items-center justify-between rounded-2xl bg-[#fbf5ff] px-3 py-2">
+                                <Text className="text-[11px] font-semibold text-muted">{at.amountLabel}</Text>
+                                <Text className="text-[13px] font-bold text-foreground">
+                                    {isAmountValid ? `${amountValue.toLocaleString()} IDR` : at.amountPlaceholder}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View className="mt-3">
+                            <Text className="text-[12px] font-semibold text-foreground mb-2">{at.amountLabel}</Text>
+                            <TextInput
+                                value={amount}
+                                onChangeText={(value) => setAmount(value.replace(/[^\d]/g, ''))}
+                                placeholder={at.amountPlaceholder}
+                                placeholderTextColor={colors.textSecondary}
+                                keyboardType="number-pad"
+                                style={{ minHeight: 56 }}
+                                className="rounded-[22px] bg-white px-4 py-4 text-[15px] text-foreground border border-[#f2e8ff]"
+                            />
+                            <Text className="mt-2 text-[11px] text-muted">{at.amountHint}</Text>
                         </View>
 
                         <TextInput

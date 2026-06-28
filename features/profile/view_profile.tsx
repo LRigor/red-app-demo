@@ -24,6 +24,8 @@ export default function ProfileViewSkinDefault({
     const { colors } = useTheme();
     const pt = t.profile;
     const platformScrollRef = useRef<ScrollView>(null);
+    const bio = user?.bio?.trim();
+    const bioText = bio === 'Offline mock profile' ? pt.mockBio : bio;
 
     return (
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -36,7 +38,7 @@ export default function ProfileViewSkinDefault({
                 </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerClassName="pb-24">
+            <ScrollView style={{ flex: 1 }} contentContainerClassName="pb-24 flex-grow" showsVerticalScrollIndicator>
                 {/* 头像 + 昵称 + 状态 */}
                 <View className="items-center pt-6 pb-4">
                     <Skeleton isLoading={isLoading} className="w-[110px] h-[110px] rounded-full">
@@ -123,10 +125,10 @@ export default function ProfileViewSkinDefault({
                 </View>
 
                 {/* Bio 区域 */}
-                {user?.bio?.trim() ? (
+                {bioText ? (
                     <View className="px-4 mt-4">
                         <View className="bg-card rounded-xl overflow-hidden px-4 py-3">
-                            <Text className="text-sm leading-5 text-foreground">{user.bio.trim()}</Text>
+                            <Text className="text-sm leading-5 text-foreground">{bioText}</Text>
                         </View>
                     </View>
                 ) : null}
