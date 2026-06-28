@@ -1,0 +1,13 @@
+export const STORAGE_KEY_AUTH_TOKEN = 'auth_token';
+export const STORAGE_KEY_AUTH_USER = 'auth_user';
+export const STORAGE_KEY_LOCALE = 'app_locale';
+export const STORAGE_KEY_THEME_MODE = 'app_theme_mode';
+export const STORAGE_KEY_NOTIFY_ENABLED = 'red_app:notify_enabled';
+export const STORAGE_KEY_ACCENT_THEME = 'app_accent_theme';
+export const STORAGE_KEY_DEVICE_ID = 'app_device_id';
+export const STORAGE_KEY_LOGGED_OUT = 'app_logged_out';
+export const STORAGE_KEY_NODE_THEME = 'app_node_theme';
+export const STORAGE_KEY_SOUND_ENABLED = 'app_sound_enabled';
+export const STORAGE_KEY_VIBRATION_ENABLED = 'app_vibration_enabled';
+export const STORAGE_KEY_LAST_NICKNAME = 'auth_last_nickname';
+export const STORAGE_KEY_GAME_CAT_HINT_PREFIX = 'game_cat_hint_shown:';

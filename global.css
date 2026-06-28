@@ -1,0 +1,290 @@
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'heroui-native/styles';
+
+@source './node_modules/heroui-native/lib';
+
+/*
+ * 覆盖 HeroUI 默认主题色
+ * 品牌主色：#FF2442（火红色）
+ * 使用 oklch 色彩空间获得更好的主题过渡效果
+ */
+@layer theme {
+  @variant light {
+    --background: oklch(0.96 0.005 280);   /* #F2F2F7 iOS 浅灰 */
+    --foreground: oklch(0 0 0);             /* #000000 */
+
+    --surface: oklch(1 0 0);                /* #FFFFFF 卡片背景 */
+    --surface-foreground: oklch(0 0 0);
+    --surface-secondary: oklch(0.96 0.005 280);
+    --surface-secondary-foreground: oklch(0 0 0);
+    --surface-tertiary: oklch(0.94 0.005 280);
+    --surface-tertiary-foreground: oklch(0 0 0);
+
+    --overlay: oklch(1 0 0);
+    --overlay-foreground: oklch(0 0 0);
+    --backdrop: oklch(0% 0 0 / 40%);
+
+    --muted: oklch(0.63 0.01 260);          /* #8E8E93 */
+
+    --default: oklch(0.94 0.005 280);
+    --default-foreground: oklch(0.4 0.01 260);
+
+    /* 品牌强调色 #FF2442 */
+    --accent: oklch(0.59 0.24 22);
+    --accent-foreground: oklch(1 0 0);
+    --accent-soft: oklch(0.59 0.24 22 / 12%);
+    --accent-soft-foreground: oklch(0.59 0.24 22);
+
+    /* 表单 */
+    --field-background: oklch(1 0 0);
+    --field-foreground: oklch(0 0 0);
+    --field-placeholder: var(--muted);
+    --field-border: transparent;
+
+    /* 状态色 */
+    --success: oklch(0.72 0.17 155);         /* 绿色 */
+    --success-foreground: oklch(1 0 0);
+    --warning: oklch(0.78 0.15 75);          /* 琥珀色 */
+    --warning-foreground: oklch(0.2 0.04 75);
+    --danger: oklch(0.59 0.24 22);           /* 与品牌色一致 */
+    --danger-foreground: oklch(1 0 0);
+
+    --segment: oklch(1 0 0);
+    --segment-foreground: oklch(0 0 0);
+
+    --border: oklch(0.82 0.005 260);         /* #C6C6C8 */
+    --separator: oklch(0.82 0.005 260);
+    --focus: #a6a6b0;
+    --link: oklch(0.59 0.24 22);
+
+    --surface-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06), 0 0 1px 0 rgba(0, 0, 0, 0.06);
+    --overlay-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.02), 0 -6px 12px 0 rgba(0, 0, 0, 0.01), 0 14px 28px 0 rgba(0, 0, 0, 0.03);
+    --field-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06), 0 0 1px 0 rgba(0, 0, 0, 0.06);
+
+    /* ── 节点模块主题变量（V2EX 精确配色） ── */
+    --node-bg: #e2e2e2;
+    --node-text: #4a4a4a;
+    --node-text-secondary: #999999;
+    --node-text-tertiary: #cccccc;
+    --node-accent: #778087;
+    --node-accent-soft: rgba(119,128,135,0.08);
+    --node-header-bg: #001d25;
+    --node-header-bg-end: #0a2e38;
+    --node-toolbar-bg: #f9f9f9;
+    --node-chip-bg: #f5f5f5;
+    --node-cell-bg: #ffffff;
+    --node-border: rgba(0,0,0,0.07);
+    --node-divider: rgba(128,128,128,0.23);
+    --node-reply-bg: #aab0c6;
+    --node-reply-text: #ffffff;
+    --node-link: #03C8FF;
+    --node-author: #778087;
+    --node-title: #4a4a4a;
+    --node-subtitle: #999999;
+    --node-icon: #778087;
+    --node-selector-active-bg: #ffffff;
+    --node-selector-active-text: #778087;
+    --node-selector-inactive-bg: transparent;
+    --node-selector-inactive-text: #999999;
+    --node-selector-active-border: rgba(0,0,0,0.07);
+    --node-ambient-star: rgba(119,128,135,0.4);
+    --node-ambient-text: rgba(0,0,0,0.35);
+    --node-tab-active-bg: #333344;
+    --node-tab-active-text: #ffffff;
+    --node-tab-inactive-text: #999999;
+    --node-tab-border: rgba(0,0,0,0.07);
+    --node-card-border: rgba(0,0,0,0.10);
+  }
+
+  @variant dark {
+    --background: oklch(0 0 0);              /* #000000 纯黑 */
+    --foreground: oklch(1 0 0);              /* #FFFFFF */
+
+    --surface: oklch(0.21 0.005 260);        /* #1C1C1E iOS 深灰 */
+    --surface-foreground: oklch(1 0 0);
+    --surface-secondary: oklch(0.26 0.005 260);
+    --surface-secondary-foreground: oklch(1 0 0);
+    --surface-tertiary: oklch(0.30 0.005 260);
+    --surface-tertiary-foreground: oklch(1 0 0);
+
+    --overlay: oklch(0.21 0.005 260);
+    --overlay-foreground: oklch(1 0 0);
+    --backdrop: oklch(0% 0 0 / 50%);
+
+    --muted: oklch(0.65 0.005 260);          /* #999999 */
+
+    --default: oklch(0.21 0.005 260);
+    --default-foreground: oklch(0.9 0.005 260);
+
+    /* 品牌强调色 #FF2442（暗色下保持一致） */
+    --accent: oklch(0.59 0.24 22);
+    --accent-foreground: oklch(1 0 0);
+    --accent-soft: oklch(0.59 0.24 22 / 15%);
+    --accent-soft-foreground: oklch(0.65 0.24 22);
+
+    /* 表单 */
+    --field-background: var(--default);
+    --field-foreground: var(--foreground);
+    --field-placeholder: var(--muted);
+    --field-border: transparent;
+
+    /* 状态色 */
+    --success: oklch(0.68 0.19 155);
+    --success-foreground: oklch(1 0 0);
+    --warning: oklch(0.75 0.15 80);
+    --warning-foreground: oklch(0.2 0.04 80);
+    --danger: oklch(0.59 0.24 22);
+    --danger-foreground: oklch(1 0 0);
+
+    --segment: oklch(0.21 0.005 260);
+    --segment-foreground: oklch(1 0 0);
+
+    --border: oklch(0.24 0.005 260);         /* #2C2C2E */
+    --separator: oklch(0.24 0.005 260);
+    --focus: #a6a6b0;
+    --link: oklch(0.65 0.24 22);
+
+    --surface-shadow: 0 0 0 0 transparent inset;
+    --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    --field-shadow: 0 0 0 0 transparent inset;
+
+    /* ── 节点模块主题变量（V2EX 深色精确配色） ── */
+    --node-bg: #22303c;
+    --node-text: #c8d2dc;
+    --node-text-secondary: #607080;
+    --node-text-tertiary: #4a5a6a;
+    --node-accent: #9caec7;
+    --node-accent-soft: rgba(156,174,199,0.12);
+    --node-header-bg: #001d25;
+    --node-header-bg-end: #0a2e38;
+    --node-toolbar-bg: #18222d;
+    --node-chip-bg: #2a3845;
+    --node-cell-bg: #18222d;
+    --node-border: #2a3845;
+    --node-divider: #2a3845;
+    --node-reply-bg: #3a4854;
+    --node-reply-text: #c8d2dc;
+    --node-link: #03C8FF;
+    --node-author: #c8d2dc;
+    --node-title: #c8d2dc;
+    --node-subtitle: #607080;
+    --node-icon: #9caec7;
+    --node-selector-active-bg: #18222d;
+    --node-selector-active-text: #c8d2dc;
+    --node-selector-inactive-bg: transparent;
+    --node-selector-inactive-text: #607080;
+    --node-selector-active-border: #2a3845;
+    --node-ambient-star: rgba(156,174,199,0.3);
+    --node-ambient-text: rgba(200,210,220,0.35);
+    --node-tab-active-bg: #333344;
+    --node-tab-active-text: #ffffff;
+    --node-tab-inactive-text: #607080;
+    --node-tab-border: #2a3845;
+    --node-card-border: #344556;
+  }
+}
+
+/* 项目自定义颜色（在 HeroUI 语义色之外的扩展） */
+@theme inline {
+  --color-tab-bar: var(--surface);
+  --color-icon: var(--muted);
+  --color-icon-active: var(--accent);
+
+  /* 兼容旧代码中 colors.primary / colors.card 等引用的 className */
+  --color-primary: var(--accent);
+  --color-card: var(--surface);
+
+  /* ── 节点模块主题色（Tailwind 类名：bg-node-bg, text-node-text 等） ── */
+  --color-node-bg: var(--node-bg);
+  --color-node-text: var(--node-text);
+  --color-node-text-secondary: var(--node-text-secondary);
+  --color-node-text-tertiary: var(--node-text-tertiary);
+  --color-node-accent: var(--node-accent);
+  --color-node-accent-soft: var(--node-accent-soft);
+  --color-node-header-bg: var(--node-header-bg);
+  --color-node-header-bg-end: var(--node-header-bg-end);
+  --color-node-toolbar-bg: var(--node-toolbar-bg);
+  --color-node-chip-bg: var(--node-chip-bg);
+  --color-node-cell-bg: var(--node-cell-bg);
+  --color-node-border: var(--node-border);
+  --color-node-divider: var(--node-divider);
+  --color-node-reply-bg: var(--node-reply-bg);
+  --color-node-reply-text: var(--node-reply-text);
+  --color-node-link: var(--node-link);
+  --color-node-author: var(--node-author);
+  --color-node-title: var(--node-title);
+  --color-node-subtitle: var(--node-subtitle);
+  --color-node-icon: var(--node-icon);
+  --color-node-selector-active-bg: var(--node-selector-active-bg);
+  --color-node-selector-active-text: var(--node-selector-active-text);
+  --color-node-selector-inactive-bg: var(--node-selector-inactive-bg);
+  --color-node-selector-inactive-text: var(--node-selector-inactive-text);
+  --color-node-selector-active-border: var(--node-selector-active-border);
+  --color-node-ambient-star: var(--node-ambient-star);
+  --color-node-ambient-text: var(--node-ambient-text);
+  --color-node-tab-active-bg: var(--node-tab-active-bg);
+  --color-node-tab-active-text: var(--node-tab-active-text);
+  --color-node-tab-inactive-text: var(--node-tab-inactive-text);
+  --color-node-tab-border: var(--node-tab-border);
+  --color-node-card-border: var(--node-card-border);
+}
+/* Web phone shell copied from 2603-red-app */
+html {
+  height: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 25%, #e8eaf6 50%, #e0f7fa 75%, #fff3e0 100%) !important;
+  background-attachment: fixed !important;
+}
+
+body {
+  background-color: #fff !important;
+  width: 100% !important;
+  max-width: 430px !important;
+  min-height: 100% !important;
+  position: relative !important;
+  overflow-x: hidden !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04) !important;
+  border-radius: 12px !important;
+  margin: 0 auto !important;
+}
+
+#root {
+  width: 100% !important;
+  max-width: 430px !important;
+  min-height: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+html.dark {
+  background: linear-gradient(135deg, #37222a 0%, #2a2235 25%, #222838 50%, #1e3133 75%, #332a1e 100%) !important;
+}
+html.dark body {
+  background-color: #000 !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+}
+html.light {
+  background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 25%, #e8eaf6 50%, #e0f7fa 75%, #fff3e0 100%) !important;
+}
+html.light body {
+  background-color: #fff !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04) !important;
+}
+
+@media (max-width: 430px) {
+  html,
+  html.dark,
+  html.light {
+    background: none !important;
+  }
+  body {
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  #root {
+    max-width: 100% !important;
+  }
+}
